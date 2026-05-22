@@ -118,7 +118,7 @@ app/
 
 Setup Instructions
 1. Clone Repository
-git clone <your-github-link>
+git clone 
 cd project-folder
 
 2. Create Virtual Environment
