@@ -132,7 +132,7 @@ pip install -r requirements.txt
 
 4. Install Ollama
 Download Ollama from:
-Ollama Official Website
+(https://ollama.com/download/windows)
 Run local model:
 ollama run phi
 
@@ -169,4 +169,5 @@ Architecture Flow
 - Local LLM (Ollama + Phi)
 - Final Response
 
-Built as part of the DataSmith AI Gen AI Assignment.
+By Susmit Vaidya
+Datasmith Ai Assignment
