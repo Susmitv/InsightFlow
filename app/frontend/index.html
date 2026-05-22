@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InsightFlow</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+    <h1>InsightFlow</h1>
+    <label class="upload-box" id="uploadLabel">
+        <input type="file" id="fileInput">
+        Upload File
+    </label>
+    <textarea
+        id="prompt"
+        placeholder="Ask something about the uploaded file..."
+    ></textarea>
+    <button id="submitBtn">
+        Submit
+    </button>
+    <div class="response-box" id="responseBox">
+        Waiting for input...
+    </div>
+</div>
+<script>
+const submitBtn = document.getElementById("submitBtn");
+const fileInput = document.getElementById("fileInput");
+const uploadLabel = document.getElementById("uploadLabel");
+const responseBox = document.getElementById("responseBox");
+const promptInput = document.getElementById("prompt");
+
+fileInput.addEventListener("change", () => {
+    if(fileInput.files.length > 0){
+        uploadLabel.innerText = fileInput.files[0].name;
+    }
+});
+submitBtn.addEventListener("click", async () => {
+    const file = fileInput.files[0];
+    const prompt = promptInput.value;
+    if(!file && !prompt.includes("youtube.com") && !prompt.includes("youtu.be")){
+        responseBox.innerText = "Please upload a file or provide a youtube link";
+        return;
+    }
+    const formData = new FormData();
+    if(file){
+    formData.append("file", file);
+    }
+    formData.append("prompt", prompt);
+    responseBox.innerText = "Processing request...";
+    try{
+        const response = await fetch("http://127.0.0.1:8000/upload", {
+            method: "POST",
+            body: formData
+        });
+        const data = await response.json();
+
+        const extractedText =
+            data.pdf_result?.text ||
+            data.ocr_result?.ExtractedText ||
+            data.audio_result?.text ||
+            data.youtube_result?.text ||
+            "No extracted text";
+        const logs = data.steps
+            ? data.steps.map(item => "✔ " + item).join("\n")
+            : "No logs available";
+        let output = `
+Workflow:
+${data.workflow || "None"}
+--------------------------------------------------
+Extracted Text Preview:
+${extractedText.substring(0,700)}
+--------------------------------------------------
+`;
+        if(data.ocr_result?.confidence){
+            output += `
+OCR Confidence:
+${data.ocr_result.confidence}
+--------------------------------------------------
+`;
+        }
+        if(data.summary){
+            output += `
+Summary:
+${data.summary}
+--------------------------------------------------
+`;
+        }
+        if(data.sentiment){
+            output += `
+Sentiment:
+${data.sentiment}
+--------------------------------------------------
+`;
+        }
+        if(data.answer){
+            output += `
+Answer:
+${data.answer}
+--------------------------------------------------
+`;
+        }
+        if(data.followup){
+            output += `
+Follow Up:
+${data.followup}
+--------------------------------------------------
+`;
+        }
+        output += `
+Execution Logs:
+${logs}
+`;
+        responseBox.innerText = output;
+    }
+
+    catch(error){
+        console.log(error);
+        responseBox.innerText = "Backend connection error";
+    }
+});
+</script>
+</body>
+</html>

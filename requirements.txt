@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+python-multipart
+pytesseract
+Pillow
+pdfplumber
+faster-whisper
+sentence-transformers
+faiss-cpu
+numpy
+ollama
+youtube-transcript-api
